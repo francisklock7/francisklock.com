@@ -47,7 +47,7 @@ Arquivos (subir na raiz do Vercel):
  video-evento.mp4 e video-evento-poster.jpg   video da capa da pagina do evento (H.264, 720x1280)
 Mexe so no evento-config.js:
  video: cola o link do YouTube, Vimeo ou .mp4. Vazio = espaco reservado.
- vagasRestantes: atualizar a mao conforme pagamentos aprovados. Em 0 vira lista de espera.
+ vagasRestantes: atualizar a mao conforme pagamentos aprovados. 0 = ESGOTADO (estado atual desta versao).
  linkEvento: pagamento so do encontro (R$ 59). linkCombo: pagamento do encontro + orientacao (R$ 258).
    Quem marca a orientacao no formulario vai direto pro linkCombo; quem nao marca vai pro linkEvento.
  endpoint: ja aponta para o Formspree proprio do evento (xrpqrrld).
@@ -61,3 +61,19 @@ ARTIGO 004 (26/11/2026)
 - artigo-educacao-e-futebol.html + og-artigo-4.jpg: artigo "É mais fácil vender gelo no Polo Norte do que educação no Brasil".
 - Card adicionado em artigos.html e URL no sitemap.xml.
 - CTA do artigo leva para gestor-da-carreira.html com utm_campaign=artigo-004.
+
+VERSAO COM VAGAS ESGOTADAS (02/12/2026)
+- evento-config.js esta com vagasRestantes: 0. Com isso:
+  * gestor-da-carreira.html mostra o selo "Esgotado" e todos os botoes viram "Me avise se abrir vaga"
+    (topo, hero, final e botao flutuante), apontando para a lista de espera.
+  * gestor-da-carreira-lista-de-espera.html (NOVA, noindex) tem o formulario: nome, e-mail, WhatsApp,
+    vinculo, idade do atleta e "quero ser avisado" (vaga em 12/12, nova edicao ou as duas).
+    Envia para o MESMO Formspree (https://formspree.io/f/xrpqrrld). No e-mail do Formspree
+    o campo "Formulario" vem como "Lista de espera (vagas esgotadas)" e o assunto comeca com "Lista de espera".
+  * gestor-da-carreira-inscricao.html redireciona para a lista de espera enquanto estiver esgotado.
+  * artigo-educacao-e-futebol.html: o botao do final tambem leva para a lista de espera.
+- ABRIU VAGA? Troque vagasRestantes para o numero de vagas livres. Landing, inscricao, link tree e
+  lista de espera voltam ao normal sozinhos (a lista de espera redireciona para a inscricao).
+- ATENCAO: o dado estruturado do Google (JSON-LD) em gestor-da-carreira.html esta fixo como "SoldOut".
+  Se reabrir vagas por muito tempo, troque "https://schema.org/SoldOut" por "https://schema.org/InStock" no arquivo.
+- ORDEM DE PUBLICACAO: suba primeiro este site e depois o link tree (ele le o evento-config.js daqui).

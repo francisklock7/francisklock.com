@@ -120,31 +120,6 @@
           </form>
         </div>
 
-
-        <!-- VISÃO 3: vagas esgotadas / lista de espera -->
-        <div class="view" id="view-soldout">
-          <h2>As vagas desta edição acabaram.</h2>
-          <p class="lead">Entra na lista de espera e eu te aviso da próxima.</p>
-          <form id="wait-form" novalidate>
-            <div class="field"><label for="w-nome">Teu nome</label>
-              <input id="w-nome" type="text" autocomplete="name" required>
-              <div class="err">Escreve teu nome.</div></div>
-            <div class="field"><label for="w-email">E-mail</label>
-              <input id="w-email" type="email" autocomplete="email" inputmode="email" required>
-              <div class="err">Confere o e-mail.</div></div>
-            <div class="field"><label for="w-whatsapp">WhatsApp</label>
-              <input id="w-whatsapp" type="tel" autocomplete="tel" inputmode="numeric" placeholder="(51) 99999-9999" required>
-              <div class="err">Coloca o número com DDD.</div></div>
-            <label class="consent" id="w-consent-wrap">
-              <input type="checkbox" id="w-consent" required>
-              <span>Autorizo o uso destes dados para receber o aviso da próxima edição por e-mail e WhatsApp. Posso pedir a exclusão em francisklock@gmail.com.</span>
-            </label>
-            <button type="submit" class="submit" id="w-submit">Entrar na lista de espera</button>
-            <p class="form-status" id="w-status" role="status" aria-live="polite"></p>
-          </form>
-          <div class="done" id="w-done"><p>Anotado. Eu te aviso quando abrir a próxima edição.</p></div>
-        </div>
-
       </div>
   </div>
 </main>
@@ -158,14 +133,13 @@ const $ = (id) => document.getElementById(id);
 const fmt = (n) => "R$ " + n;
 
 function show(view) {
-  ["view-form", "view-soldout"].forEach(v => $(v).classList.toggle("on", v === view));
+  $("view-form").classList.add("on");
 }
 
 function renderVagas() {
   const r = CONFIG.vagasRestantes, t = CONFIG.vagasTotal;
   if (r <= 0) {
-    $("fact-vagas").textContent = "Esgotadas";
-    show("view-soldout");
+    location.replace((CONFIG.paginaListaEspera || "gestor-da-carreira-lista-de-espera.html") + location.search);
     return;
   }
   const txt = r < t ? "Restam " + r + " de " + t + " vagas" : t + " vagas";
@@ -187,7 +161,7 @@ function maskPhone(el) {
     else el.value = d;
   });
 }
-maskPhone($("whatsapp")); maskPhone($("w-whatsapp"));
+maskPhone($("whatsapp"));
 
 function mark(id, bad, wrapId) {
   const el = $(id);
@@ -261,38 +235,6 @@ $("reg-form").addEventListener("submit", async (e) => {
   }
 
   window.location.href = upsell ? CONFIG.linkCombo : CONFIG.linkEvento;
-});
-
-$("wait-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const st = $("w-status"), btn = $("w-submit");
-  st.className = "form-status"; st.textContent = "";
-  let first = null;
-  [["w-nome", $("w-nome").value.trim().length < 2],
-   ["w-email", !emailOk($("w-email").value)],
-   ["w-whatsapp", !phoneOk($("w-whatsapp").value)],
-   ["w-consent", !$("w-consent").checked]
-  ].forEach(([id, bad]) => { if (mark(id, bad, "w-consent-wrap") && !first) first = id; });
-  if (first) { $(first).focus(); return; }
-
-  const data = new FormData();
-  data.append("_subject", "Lista de espera: Como Ser o Primeiro Empresário do Teu Filho");
-  data.append("Formulário", "Lista de espera");
-  data.append("Nome", $("w-nome").value.trim());
-  data.append("email", $("w-email").value.trim());
-  data.append("WhatsApp", $("w-whatsapp").value.trim());
-  data.append("Consentimento LGPD", "Sim");
-  utm(data);
-  btn.disabled = true; btn.textContent = "Enviando";
-  try {
-    await send(data);
-    $("wait-form").style.display = "none";
-    $("w-done").style.display = "block";
-  } catch (err) {
-    btn.disabled = false; btn.textContent = "Entrar na lista de espera";
-    st.className = "form-status error";
-    st.textContent = "Não foi possível enviar agora. Tenta de novo.";
-  }
 });
 
 $("upsell").addEventListener("change", renderTotal);

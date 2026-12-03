@@ -8,6 +8,7 @@ const CONFIG = {
   precoEvento: 59,
   precoUpsell: 199,
   vagasTotal: 20,
-  vagasRestantes: 20                              // atualiza conforme os pagamentos aprovados no Mercado Pago
+  vagasRestantes: 0,                              // 0 = ESGOTADO (todo o site vira lista de espera). Abriu vaga? coloca o número aqui
+  paginaListaEspera: "gestor-da-carreira-lista-de-espera.html"  // página do botão "Me avise se abrir vaga"
 };
 /* ============================================ */
